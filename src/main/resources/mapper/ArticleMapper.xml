@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.ArticleMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="articleMap" type="com.blog.entity.Article">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="summary" column="summary"/>
+        <result property="userId" column="user_id"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="authorName" column="author_name"/>
+    </resultMap>
+
+    <!-- 查询所有文章（带作者名） -->
+    <select id="findAll" resultMap="articleMap">
+        SELECT a.*, u.username AS author_name
+        FROM article a
+        LEFT JOIN `user` u ON a.user_id = u.id
+        ORDER BY a.create_time DESC
+    </select>
+
+    <!-- 根据用户ID查询 -->
+    <select id="findByUserId" resultMap="articleMap">
+        SELECT a.*, u.username AS author_name
+        FROM article a
+        LEFT JOIN `user` u ON a.user_id = u.id
+        WHERE a.user_id = #{userId}
+        ORDER BY a.create_time DESC
+    </select>
+
+    <!-- 根据ID查询 -->
+    <select id="findById" resultMap="articleMap">
+        SELECT a.*, u.username AS author_name
+        FROM article a
+        LEFT JOIN `user` u ON a.user_id = u.id
+        WHERE a.id = #{id}
+    </select>
+
+    <!-- 新增文章 -->
+    <insert id="insert" parameterType="com.blog.entity.Article" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO article (title, content, summary, user_id) VALUES (#{title}, #{content}, #{summary}, #{userId})
+    </insert>
+
+    <!-- 更新文章 -->
+    <update id="update" parameterType="com.blog.entity.Article">
+        UPDATE article SET title = #{title}, content = #{content}, summary = #{summary} WHERE id = #{id}
+    </update>
+
+    <!-- 删除文章 -->
+    <delete id="delete">
+        DELETE FROM article WHERE id = #{id}
+    </delete>
+
+    <!-- 增加浏览次数 -->
+    <update id="incrementViewCount">
+        UPDATE article SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <!-- 关键字搜索 -->
+    <select id="searchByKeyword" resultMap="articleMap">
+        SELECT a.*, u.username AS author_name
+        FROM article a
+        LEFT JOIN `user` u ON a.user_id = u.id
+        WHERE a.title LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY a.create_time DESC
+    </select>
+
+</mapper>
